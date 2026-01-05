@@ -1,0 +1,802 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Enhanced IQ Gen - Learning from Your PDF</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 20px;
+        }
+        
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            background: white;
+            border-radius: 20px;
+            box-shadow: 0 20px 60px rgba(0,0,0,0.3);
+            overflow: hidden;
+        }
+        
+        .header {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 40px;
+            text-align: center;
+        }
+        
+        .header h1 {
+            font-size: 2.8rem;
+            margin-bottom: 10px;
+            font-weight: 800;
+        }
+        
+        .header p {
+            font-size: 1.2rem;
+            opacity: 0.9;
+        }
+        
+        .content {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 30px;
+            padding: 40px;
+        }
+        
+        @media (max-width: 768px) {
+            .content {
+                grid-template-columns: 1fr;
+            }
+        }
+        
+        .input-section, .output-section {
+            background: #f8f9fa;
+            border-radius: 15px;
+            padding: 30px;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.1);
+        }
+        
+        .section-title {
+            font-size: 1.5rem;
+            color: #333;
+            margin-bottom: 25px;
+            padding-bottom: 15px;
+            border-bottom: 2px solid #667eea;
+        }
+        
+        .form-group {
+            margin-bottom: 25px;
+        }
+        
+        label {
+            display: block;
+            margin-bottom: 8px;
+            color: #555;
+            font-weight: 600;
+        }
+        
+        input, select, textarea {
+            width: 100%;
+            padding: 14px;
+            border: 2px solid #e0e0e0;
+            border-radius: 10px;
+            font-size: 16px;
+            transition: border-color 0.3s;
+        }
+        
+        input:focus, select:focus, textarea:focus {
+            outline: none;
+            border-color: #667eea;
+        }
+        
+        .btn {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            border: none;
+            padding: 16px 32px;
+            border-radius: 10px;
+            font-size: 16px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: transform 0.3s, box-shadow 0.3s;
+            width: 100%;
+        }
+        
+        .btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 10px 20px rgba(102, 126, 234, 0.4);
+        }
+        
+        .btn:active {
+            transform: translateY(0);
+        }
+        
+        .btn-secondary {
+            background: linear-gradient(135deg, #6c757d 0%, #495057 100%);
+        }
+        
+        .question-card {
+            background: white;
+            border-radius: 12px;
+            padding: 25px;
+            margin-bottom: 20px;
+            border-left: 5px solid #667eea;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.08);
+            transition: transform 0.3s;
+        }
+        
+        .question-card:hover {
+            transform: translateX(5px);
+        }
+        
+        .question-text {
+            font-size: 16px;
+            color: #333;
+            margin-bottom: 15px;
+            line-height: 1.6;
+        }
+        
+        .question-meta {
+            display: flex;
+            justify-content: space-between;
+            color: #666;
+            font-size: 14px;
+            padding-top: 15px;
+            border-top: 1px solid #eee;
+        }
+        
+        .badge {
+            display: inline-block;
+            padding: 5px 12px;
+            border-radius: 20px;
+            font-size: 12px;
+            font-weight: 600;
+            margin-right: 8px;
+        }
+        
+        .badge-easy { background: #d4edda; color: #155724; }
+        .badge-medium { background: #fff3cd; color: #856404; }
+        .badge-hard { background: #f8d7da; color: #721c24; }
+        
+        .badge-subject {
+            background: #e9ecef;
+            color: #495057;
+        }
+        
+        .loading {
+            text-align: center;
+            padding: 40px;
+            color: #666;
+        }
+        
+        .spinner {
+            width: 50px;
+            height: 50px;
+            border: 5px solid #f3f3f3;
+            border-top: 5px solid #667eea;
+            border-radius: 50%;
+            animation: spin 1s linear infinite;
+            margin: 0 auto 20px;
+        }
+        
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+        
+        .stats {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 15px;
+            margin-top: 20px;
+        }
+        
+        .stat-box {
+            background: white;
+            padding: 20px;
+            border-radius: 10px;
+            text-align: center;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.08);
+        }
+        
+        .stat-value {
+            font-size: 2rem;
+            font-weight: 800;
+            color: #667eea;
+            margin-bottom: 5px;
+        }
+        
+        .stat-label {
+            font-size: 14px;
+            color: #666;
+        }
+        
+        .tabs {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 25px;
+        }
+        
+        .tab {
+            padding: 12px 24px;
+            background: #e9ecef;
+            border: none;
+            border-radius: 8px;
+            cursor: pointer;
+            font-weight: 600;
+            color: #666;
+            transition: all 0.3s;
+        }
+        
+        .tab.active {
+            background: #667eea;
+            color: white;
+        }
+        
+        .tab:hover:not(.active) {
+            background: #dee2e6;
+        }
+        
+        .subject-filter {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 10px;
+            margin-bottom: 25px;
+        }
+        
+        .subject-btn {
+            padding: 8px 16px;
+            background: #f8f9fa;
+            border: 2px solid #dee2e6;
+            border-radius: 20px;
+            cursor: pointer;
+            font-size: 14px;
+            transition: all 0.3s;
+        }
+        
+        .subject-btn.active {
+            background: #667eea;
+            color: white;
+            border-color: #667eea;
+        }
+        
+        .question-type-selector {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 10px;
+            margin-bottom: 25px;
+        }
+        
+        .type-btn {
+            padding: 15px;
+            text-align: center;
+            background: #f8f9fa;
+            border: 2px solid #dee2e6;
+            border-radius: 10px;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+        
+        .type-btn.active {
+            background: #667eea;
+            color: white;
+            border-color: #667eea;
+        }
+        
+        .suggestions {
+            background: white;
+            border-radius: 10px;
+            padding: 20px;
+            margin-top: 20px;
+            max-height: 200px;
+            overflow-y: auto;
+            border: 1px solid #e0e0e0;
+        }
+        
+        .suggestion-item {
+            padding: 10px;
+            cursor: pointer;
+            border-radius: 5px;
+            transition: background 0.3s;
+        }
+        
+        .suggestion-item:hover {
+            background: #f8f9fa;
+        }
+        
+        .analysis-result {
+            background: white;
+            border-radius: 10px;
+            padding: 25px;
+            margin-top: 20px;
+            border: 2px solid #667eea;
+        }
+        
+        .concept-list {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 10px;
+            margin-top: 15px;
+        }
+        
+        .concept-tag {
+            background: #e9ecef;
+            padding: 8px 16px;
+            border-radius: 20px;
+            font-size: 14px;
+        }
+        
+        .tab-content {
+            display: block;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>🧠 Enhanced IQ Gen</h1>
+            <p>Learning from Your PDF Dataset to Generate Intelligent Questions</p>
+            <div class="stats" id="statsContainer">
+                <!-- Stats will be loaded here -->
+            </div>
+        </div>
+        
+        <div class="content">
+            <div class="input-section">
+                <h2 class="section-title">Generate Questions</h2>
+                
+                <div class="tabs">
+                    <button class="tab active" onclick="switchTab('generate')">Generate</button>
+                    <button class="tab" onclick="switchTab('analyze')">Analyze</button>
+                    <button class="tab" onclick="switchTab('suggest')">Suggest</button>
+                </div>
+                
+                <!-- Generate Tab -->
+                <div id="generateTab" class="tab-content">
+                    <div class="form-group">
+                        <label for="topic">Topic/Concept:</label>
+                        <input type="text" id="topic" placeholder="e.g., neural networks, algebra, chemical reactions">
+                        <div id="topicSuggestions" class="suggestions" style="display: none;"></div>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label>Subject (Optional):</label>
+                        <div class="subject-filter" id="subjectFilter">
+                            <!-- Subjects will be loaded here -->
+                        </div>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label>Question Type:</label>
+                        <div class="question-type-selector">
+                            <div class="type-btn active" onclick="selectType(this, 'short')">Short Answer</div>
+                            <div class="type-btn" onclick="selectType(this, 'long')">Long Answer</div>
+                            <div class="type-btn" onclick="selectType(this, 'mcq')">Multiple Choice</div>
+                            <div class="type-btn" onclick="selectType(this, 'true_false')">True/False</div>
+                            <div class="type-btn" onclick="selectType(this, 'math')">Math Problem</div>
+                            <div class="type-btn" onclick="selectType(this, 'application')">Application</div>
+                        </div>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label for="count">Number of Questions:</label>
+                        <input type="range" id="count" min="1" max="20" value="5">
+                        <span id="countValue">5</span>
+                    </div>
+                    
+                    <button class="btn" onclick="generateQuestions()">Generate Questions</button>
+                    <button class="btn btn-secondary" onclick="clearAll()" style="margin-top: 15px;">Clear All</button>
+                </div>
+                
+                <!-- Analyze Tab -->
+                <div id="analyzeTab" class="tab-content" style="display: none;">
+                    <div class="form-group">
+                        <label for="analyzeTopic">Topic to Analyze:</label>
+                        <input type="text" id="analyzeTopic" placeholder="Enter a concept to analyze">
+                    </div>
+                    <button class="btn" onclick="analyzeTopic()">Analyze Concept</button>
+                    <div id="analysisResult" class="analysis-result" style="display: none;"></div>
+                </div>
+                
+                <!-- Suggest Tab -->
+                <div id="suggestTab" class="tab-content" style="display: none;">
+                    <div class="form-group">
+                        <label for="suggestTopic">Get Suggestions:</label>
+                        <input type="text" id="suggestTopic" placeholder="Start typing for suggestions">
+                    </div>
+                    <button class="btn" onclick="getSuggestions()">Get Suggestions</button>
+                    <div id="suggestionsResult" class="suggestions" style="display: none;"></div>
+                </div>
+            </div>
+            
+            <div class="output-section">
+                <h2 class="section-title">Generated Questions</h2>
+                <div id="outputContainer">
+                    <div class="loading">
+                        <div class="spinner"></div>
+                        <p>Ready to generate questions. Enter a topic above.</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <script>
+        let currentType = 'short';
+        let currentSubject = null;
+        
+        // Load subjects on page load
+        document.addEventListener('DOMContentLoaded', function() {
+            loadSubjects();
+            loadStats();
+            
+            // Add event listeners for suggestions
+            document.getElementById('topic').addEventListener('input', function(e) {
+                if (e.target.value.length > 2) {
+                    getLiveSuggestions(e.target.value);
+                }
+            });
+            
+            // Update count display
+            document.getElementById('count').addEventListener('input', function(e) {
+                document.getElementById('countValue').textContent = e.target.value;
+            });
+        });
+        
+        function switchTab(tabName) {
+            // Update tabs
+            document.querySelectorAll('.tab').forEach(tab => {
+                tab.classList.remove('active');
+            });
+            document.querySelectorAll('.tab').forEach(tab => {
+                if (tab.textContent.toLowerCase().includes(tabName)) {
+                    tab.classList.add('active');
+                }
+            });
+            
+            // Show selected tab content
+            document.querySelectorAll('.tab-content').forEach(content => {
+                content.style.display = 'none';
+            });
+            document.getElementById(tabName + 'Tab').style.display = 'block';
+        }
+        
+        function selectType(element, type) {
+            currentType = type;
+            document.querySelectorAll('.type-btn').forEach(btn => {
+                btn.classList.remove('active');
+            });
+            element.classList.add('active');
+        }
+        
+        function selectSubject(element, subject) {
+            currentSubject = subject === currentSubject ? null : subject;
+            document.querySelectorAll('.subject-btn').forEach(btn => {
+                btn.classList.remove('active');
+            });
+            if (currentSubject) {
+                element.classList.add('active');
+            }
+        }
+        
+        function loadSubjects() {
+            fetch('/api/subjects')
+                .then(response => response.json())
+                .then(data => {
+                    if (data.success) {
+                        const container = document.getElementById('subjectFilter');
+                        container.innerHTML = '';
+                        
+                        // Add "All" option
+                        const allBtn = document.createElement('button');
+                        allBtn.className = 'subject-btn' + (!currentSubject ? ' active' : '');
+                        allBtn.textContent = 'All Subjects';
+                        allBtn.onclick = (e) => selectSubject(e.target, null);
+                        container.appendChild(allBtn);
+                        
+                        // Add subject buttons
+                        data.subjects.forEach(subject => {
+                            const btn = document.createElement('button');
+                            btn.className = 'subject-btn' + (currentSubject === subject ? ' active' : '');
+                            btn.textContent = subject;
+                            btn.onclick = (e) => selectSubject(e.target, subject);
+                            container.appendChild(btn);
+                        });
+                    }
+                })
+                .catch(error => {
+                    console.error('Error loading subjects:', error);
+                    // Set default subjects if API fails
+                    const container = document.getElementById('subjectFilter');
+                    container.innerHTML = `
+                        <button class="subject-btn active" onclick="selectSubject(this, null)">All Subjects</button>
+                        <button class="subject-btn" onclick="selectSubject(this, 'AI')">AI</button>
+                        <button class="subject-btn" onclick="selectSubject(this, 'Mathematics')">Mathematics</button>
+                        <button class="subject-btn" onclick="selectSubject(this, 'Chemistry')">Chemistry</button>
+                        <button class="subject-btn" onclick="selectSubject(this, 'Physics')">Physics</button>
+                        <button class="subject-btn" onclick="selectSubject(this, 'Computer Science')">Computer Science</button>
+                    `;
+                });
+        }
+        
+        function loadStats() {
+            fetch('/api/stats')
+                .then(response => response.json())
+                .then(data => {
+                    if (data.success) {
+                        const stats = data.stats;
+                        const container = document.getElementById('statsContainer');
+                        
+                        container.innerHTML = `
+                            <div class="stat-box">
+                                <div class="stat-value">${stats.concepts}</div>
+                                <div class="stat-label">Concepts</div>
+                            </div>
+                            <div class="stat-box">
+                                <div class="stat-value">${stats.questions_generated}</div>
+                                <div class="stat-label">Questions</div>
+                            </div>
+                            <div class="stat-box">
+                                <div class="stat-value">${stats.subjects.length}</div>
+                                <div class="stat-label">Subjects</div>
+                            </div>
+                        `;
+                    }
+                })
+                .catch(error => {
+                    console.error('Error loading stats:', error);
+                    const container = document.getElementById('statsContainer');
+                    container.innerHTML = `
+                        <div class="stat-box">
+                            <div class="stat-value">100+</div>
+                            <div class="stat-label">Concepts</div>
+                        </div>
+                        <div class="stat-box">
+                            <div class="stat-value">0</div>
+                            <div class="stat-label">Questions</div>
+                        </div>
+                        <div class="stat-box">
+                            <div class="stat-value">6</div>
+                            <div class="stat-label">Subjects</div>
+                        </div>
+                    `;
+                });
+        }
+        
+        function getLiveSuggestions(query) {
+            fetch('/api/suggest', {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json'
+                },
+                body: JSON.stringify({
+                    topic: query,
+                    subject: currentSubject
+                })
+            })
+            .then(response => response.json())
+            .then(data => {
+                if (data.success && data.suggestions.length > 0) {
+                    const container = document.getElementById('topicSuggestions');
+                    container.innerHTML = '';
+                    container.style.display = 'block';
+                    
+                    data.suggestions.forEach(suggestion => {
+                        const item = document.createElement('div');
+                        item.className = 'suggestion-item';
+                        item.textContent = suggestion;
+                        item.onclick = () => {
+                            document.getElementById('topic').value = suggestion;
+                            container.style.display = 'none';
+                        };
+                        container.appendChild(item);
+                    });
+                }
+            });
+        }
+        
+        function generateQuestions() {
+            const topic = document.getElementById('topic').value.trim();
+            const count = document.getElementById('count').value;
+            
+            if (!topic) {
+                alert('Please enter a topic');
+                return;
+            }
+            
+            // Show loading
+            const outputContainer = document.getElementById('outputContainer');
+            outputContainer.innerHTML = `
+                <div class="loading">
+                    <div class="spinner"></div>
+                    <p>Generating ${count} ${currentType} questions about "${topic}"...</p>
+                </div>
+            `;
+            
+            // Generate questions
+            fetch('/api/generate', {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json'
+                },
+                body: JSON.stringify({
+                    topic: topic,
+                    type: currentType,
+                    count: parseInt(count),
+                    subject: currentSubject
+                })
+            })
+            .then(response => response.json())
+            .then(data => {
+                if (data.success) {
+                    displayQuestions(data.questions);
+                } else {
+                    outputContainer.innerHTML = `<div class="loading"><p>Error: ${data.error}</p></div>`;
+                }
+            })
+            .catch(error => {
+                outputContainer.innerHTML = `<div class="loading"><p>Error: ${error.message}</p></div>`;
+                console.error('Error generating questions:', error);
+            });
+        }
+        
+        function displayQuestions(questions) {
+            const outputContainer = document.getElementById('outputContainer');
+            outputContainer.innerHTML = '';
+            
+            if (questions.length === 0) {
+                outputContainer.innerHTML = '<div class="loading"><p>No questions generated. Try a different topic.</p></div>';
+                return;
+            }
+            
+            questions.forEach(question => {
+                const card = document.createElement('div');
+                card.className = 'question-card';
+                
+                const difficultyClass = `badge-${question.difficulty.toLowerCase()}`;
+                
+                card.innerHTML = `
+                    <div class="question-text">${question.text.replace(/
+/g, '<br>')}</div>
+                    <div class="question-meta">
+                        <div>
+                            <span class="badge ${difficultyClass}">${question.difficulty}</span>
+                            <span class="badge badge-subject">${question.subject}</span>
+                        </div>
+                        <div style="font-size: 12px;">
+                            Confidence: ${Math.round(question.confidence * 100)}%
+                        </div>
+                    </div>
+                `;
+                
+                outputContainer.appendChild(card);
+            });
+        }
+        
+        function analyzeTopic() {
+            const topic = document.getElementById('analyzeTopic').value.trim();
+            
+            if (!topic) {
+                alert('Please enter a topic to analyze');
+                return;
+            }
+            
+            fetch('/api/analyze', {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json'
+                },
+                body: JSON.stringify({ topic: topic })
+            })
+            .then(response => response.json())
+            .then(data => {
+                const container = document.getElementById('analysisResult');
+                
+                if (data.success) {
+                    container.innerHTML = `
+                        <h3>Analysis Results for "${data.topic}"</h3>
+                        <p><strong>Subject:</strong> ${data.subject}</p>
+                        <p><strong>Context Found:</strong> ${data.has_context ? 'Yes' : 'No'}</p>
+                        <p><strong>Frequency in Knowledge Base:</strong> ${data.frequency}</p>
+                        
+                        ${data.context_sentences.length > 0 ? `
+                            <p><strong>Sample Context:</strong></p>
+                            <ul>
+                                ${data.context_sentences.map(s => `<li>${s}</li>`).join('')}
+                            </ul>
+                        ` : ''}
+                        
+                        ${data.related_concepts.length > 0 ? `
+                            <p><strong>Related Concepts:</strong></p>
+                            <div class="concept-list">
+                                ${data.related_concepts.map(c => `<span class="concept-tag">${c}</span>`).join('')}
+                            </div>
+                        ` : ''}
+                    `;
+                } else {
+                    container.innerHTML = `<p>Error: ${data.error}</p>`;
+                }
+                
+                container.style.display = 'block';
+            })
+            .catch(error => {
+                console.error('Error analyzing topic:', error);
+                const container = document.getElementById('analysisResult');
+                container.innerHTML = `<p>Error: ${error.message}</p>`;
+                container.style.display = 'block';
+            });
+        }
+        
+        function getSuggestions() {
+            const topic = document.getElementById('suggestTopic').value.trim();
+            
+            fetch('/api/suggest', {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json'
+                },
+                body: JSON.stringify({
+                    topic: topic,
+                    subject: currentSubject
+                })
+            })
+            .then(response => response.json())
+            .then(data => {
+                const container = document.getElementById('suggestionsResult');
+                
+                if (data.success && data.suggestions.length > 0) {
+                    container.innerHTML = '';
+                    container.style.display = 'block';
+                    
+                    data.suggestions.forEach(suggestion => {
+                        const item = document.createElement('div');
+                        item.className = 'suggestion-item';
+                        item.textContent = suggestion;
+                        item.onclick = () => {
+                            document.getElementById('suggestTopic').value = suggestion;
+                        };
+                        container.appendChild(item);
+                    });
+                } else {
+                    container.innerHTML = '<div class="suggestion-item">No suggestions found</div>';
+                    container.style.display = 'block';
+                }
+            })
+            .catch(error => {
+                console.error('Error getting suggestions:', error);
+                const container = document.getElementById('suggestionsResult');
+                container.innerHTML = '<div class="suggestion-item">Error loading suggestions</div>';
+                container.style.display = 'block';
+            });
+        }
+        
+        function clearAll() {
+            document.getElementById('topic').value = '';
+            document.getElementById('analyzeTopic').value = '';
+            document.getElementById('suggestTopic').value = '';
+            document.getElementById('outputContainer').innerHTML = `
+                <div class="loading">
+                    <p>Ready to generate questions. Enter a topic above.</p>
+                </div>
+            `;
+            const analysisResult = document.getElementById('analysisResult');
+            if (analysisResult) analysisResult.style.display = 'none';
+            const suggestionsResult = document.getElementById('suggestionsResult');
+            if (suggestionsResult) suggestionsResult.style.display = 'none';
+            const topicSuggestions = document.getElementById('topicSuggestions');
+            if (topicSuggestions) topicSuggestions.style.display = 'none';
+        }
+    </script>
+</body>
+</html>
+    
